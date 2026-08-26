@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Transaksi;
 
 class Produk extends Model
 {
@@ -12,9 +11,4 @@ class Produk extends Model
         'harga',
         'stok',
     ];
-
-    public function transaksis()
-    {
-        return $this->hasMany(Transaksi::class);
-    }
 }

@@ -189,39 +189,57 @@
 
 
                                 {{-- PRODUK + QTY --}}
+                                
                                 <td>
 
-                                    @if ($transaksi->produk)
+                                    @forelse ($transaksi->detailTransaksi as $detail)
+                                    
 
-                                        <strong>
-                                            {{ $transaksi->produk->nama }}
-                                        </strong>
+                                        @if ($detail->produk)
 
-                                        <br>
+                                            <strong>
+                                                {{ $detail->produk->nama }}
+                                            </strong>
 
-                                        <small class="text-muted">
+                                            <br>
 
-                                            Rp
-                                            {{ number_format($transaksi->harga, 0, ',', '.') }}
+                                            <small class="text-muted">
 
-                                            ×
+                                                Rp
+                                                {{ number_format(
+                                                    $detail->harga,
+                                                    0,
+                                                    ',',
+                                                    '.'
+                                                ) }}
 
-                                            {{ $transaksi->satuan }}
+                                                ×
 
-                                        </small>
+                                                {{ $detail->satuan }}
 
-                                    @else
+                                            </small>
+
+                                        @else
+
+                                            <span class="text-danger">
+                                                Produk tidak ditemukan
+                                            </span>
+
+                                        @endif
+
+                                        @if (!$loop->last)
+                                            <hr class="my-1">
+                                        @endif
+
+                                    @empty
 
                                         <span class="text-danger">
-
-                                            Produk tidak ditemukan
-
+                                            Tidak ada produk
                                         </span>
 
-                                    @endif
+                                    @endforelse
 
                                 </td>
-
 
                                 {{-- MEMBER --}}
                                 <td>
@@ -589,136 +607,133 @@
 
 
                     {{-- PRODUK --}}
-                    <div class="form-group">
+<div class="form-group">
 
-                        <label for="produk_id">
+    <label>
+        Pilih Produk
+    </label>
 
-                            Pilih Produk
+    <div class="input-group">
 
-                        </label>
+        <select
+            id="produk_id"
+            class="form-control">
 
-                        <select
-                            name="produk_id"
-                            id="produk_id"
-                            class="form-control"
-                            required>
+            <option value="">
+                -- Pilih Produk --
+            </option>
 
-                            <option
-                                value=""
-                                data-harga="0"
-                                data-stok="0">
+            @foreach ($produks as $produk)
 
-                                -- Pilih Produk --
+                <option
+                    value="{{ $produk->id }}"
+                    data-nama="{{ $produk->nama }}"
+                    data-harga="{{ $produk->harga }}"
+                    data-stok="{{ $produk->stok }}">
 
-                            </option>
+                    {{ $produk->nama }}
+                    -
+                    Rp {{ number_format($produk->harga, 0, ',', '.') }}
+                    (Stok: {{ $produk->stok }})
 
+                </option>
 
-                            @foreach ($produks as $produk)
+            @endforeach
 
-                                <option
-                                    value="{{ $produk->id }}"
-                                    data-harga="{{ $produk->harga }}"
-                                    data-stok="{{ $produk->stok }}">
+        </select>
 
-                                    {{ $produk->nama }}
+        <input
+            type="number"
+            id="jumlah_produk"
+            class="form-control"
+            min="1"
+            placeholder="Qty">
 
-                                    -
-                                    Rp
-                                    {{ number_format(
-                                        $produk->harga,
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) }}
+        <div class="input-group-append">
 
-                                    (Stok: {{ $produk->stok }})
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="btnTambahProduk">
 
-                                </option>
+                <i class="fas fa-plus"></i>
 
-                            @endforeach
+            </button>
 
-                        </select>
+        </div>
 
+    </div>
 
-                        <small
-                            id="infoStok"
-                            class="form-text text-muted">
+    <small
+        id="infoStok"
+        class="form-text text-muted">
 
-                            Pilih produk untuk melihat stok.
+        Pilih produk terlebih dahulu.
 
-                        </small>
+    </small>
 
-                    </div>
-
-
-
-                    {{-- HARGA --}}
-                    <div class="form-group">
-
-                        <label for="harga">
-
-                            Harga Satuan
-
-                        </label>
-
-                        <input
-                            type="number"
-                            id="harga"
-                            class="form-control"
-                            readonly
-                            placeholder="0">
-
-                    </div>
+</div>
 
 
 
-                    {{-- JUMLAH --}}
-                    <div class="form-group">
+<div class="table-responsive">
 
-                        <label for="satuan">
+    <table class="table table-bordered">
 
-                            Satuan / Jumlah
+        <thead>
 
-                        </label>
+            <tr>
 
-                        <input
-                            type="number"
-                            id="satuan"
-                            name="satuan"
-                            class="form-control"
-                            min="1"
-                            placeholder="Masukkan jumlah"
-                            required>
+                <th>Produk</th>
+                <th>Harga</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+                <th>Aksi</th>
 
-                        <small
-                            id="infoJumlah"
-                            class="form-text text-muted">
+            </tr>
 
-                        </small>
+        </thead>
 
-                    </div>
+        <tbody id="keranjang">
 
+            <tr id="keranjangKosong">
 
+                <td
+                    colspan="5"
+                    class="text-center text-muted">
 
-                    {{-- TOTAL --}}
-                    <div class="form-group">
+                    Belum ada produk
 
-                        <label for="total">
+                </td>
 
-                            Total Bayar
+            </tr>
 
-                        </label>
+        </tbody>
 
-                        <input
-                            type="number"
-                            id="total"
-                            class="form-control font-weight-bold"
-                            readonly
-                            placeholder="0">
+    </table>
 
-                    </div>
+</div>
 
 
+<div class="text-right mb-3">
+
+    <h5>
+
+        Total:
+
+        <strong id="totalTransaksi">
+            Rp 0
+        </strong>
+
+    </h5>
+
+</div>
+
+
+<div id="inputProduk"></div>
+
+
+                  
 
                     {{-- METODE PEMBAYARAN --}}
                     <div class="form-group">
@@ -809,168 +824,318 @@
 
 <script>
 
+
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const produkSelect =
         document.getElementById('produk_id');
 
-    const hargaInput =
-        document.getElementById('harga');
+    const jumlahInput =
+        document.getElementById('jumlah_produk');
 
-    const satuanInput =
-        document.getElementById('satuan');
+    const btnTambah =
+        document.getElementById('btnTambahProduk');
 
-    const totalInput =
-        document.getElementById('total');
+    const keranjang =
+        document.getElementById('keranjang');
+
+    const inputProduk =
+        document.getElementById('inputProduk');
+
+    const totalTransaksi =
+        document.getElementById('totalTransaksi');
 
     const infoStok =
         document.getElementById('infoStok');
 
-    const infoJumlah =
-        document.getElementById('infoJumlah');
 
-
-    let stokTersedia = 0;
+    let keranjangData = [];
 
 
     // ==========================================
-    // HITUNG TOTAL
+    // PILIH PRODUK
     // ==========================================
 
-    function hitungTotal() {
+    produkSelect.addEventListener('change', function () {
 
-        const harga =
-            parseFloat(hargaInput.value) || 0;
+        const option =
+            this.options[this.selectedIndex];
 
-        const satuan =
-            parseInt(satuanInput.value) || 0;
+        const stok =
+            parseInt(
+                option.dataset.stok
+            ) || 0;
 
+        if (stok > 0) {
 
-        const total =
-            harga * satuan;
+            infoStok.textContent =
+                'Stok tersedia: ' + stok;
 
-
-        totalInput.value = total;
-
-
-        // Cek jumlah dengan stok
-        if (satuan > stokTersedia && stokTersedia > 0) {
-
-            infoJumlah.textContent =
-                'Jumlah melebihi stok yang tersedia.';
-
-            infoJumlah.classList.remove(
-                'text-muted',
-                'text-success'
-            );
-
-            infoJumlah.classList.add(
-                'text-danger'
-            );
-
-        } else if (satuan > 0) {
-
-            infoJumlah.textContent =
-                'Jumlah tersedia untuk transaksi.';
-
-            infoJumlah.classList.remove(
-                'text-muted',
-                'text-danger'
-            );
-
-            infoJumlah.classList.add(
-                'text-success'
-            );
+            infoStok.className =
+                'form-text text-success';
 
         } else {
 
-            infoJumlah.textContent = '';
+            infoStok.textContent =
+                'Stok habis.';
+
+            infoStok.className =
+                'form-text text-danger';
 
         }
+
+    });
+
+
+    // ==========================================
+    // TAMBAH PRODUK
+    // ==========================================
+
+    btnTambah.addEventListener('click', function () {
+
+        const option =
+            produkSelect.options[
+                produkSelect.selectedIndex
+            ];
+
+        const produkId =
+            produkSelect.value;
+
+        const jumlah =
+            parseInt(jumlahInput.value);
+
+        if (!produkId) {
+
+            alert('Pilih produk terlebih dahulu.');
+
+            return;
+
+        }
+
+        if (!jumlah || jumlah < 1) {
+
+            alert('Masukkan jumlah produk.');
+
+            return;
+
+        }
+
+
+        const nama =
+            option.dataset.nama;
+
+        const harga =
+            parseFloat(option.dataset.harga);
+
+        const stok =
+            parseInt(option.dataset.stok);
+
+
+        // Cek stok
+        if (jumlah > stok) {
+
+            alert(
+                'Jumlah melebihi stok tersedia.'
+            );
+
+            return;
+
+        }
+
+
+        // Cek apakah produk sudah ada
+        const produkLama =
+            keranjangData.find(
+                item => item.id == produkId
+            );
+
+
+        if (produkLama) {
+
+            if (
+                produkLama.jumlah + jumlah >
+                stok
+            ) {
+
+                alert(
+                    'Jumlah produk melebihi stok.'
+                );
+
+                return;
+
+            }
+
+            produkLama.jumlah += jumlah;
+
+        } else {
+
+            keranjangData.push({
+
+                id: produkId,
+
+                nama: nama,
+
+                harga: harga,
+
+                jumlah: jumlah
+
+            });
+
+        }
+
+
+        renderKeranjang();
+
+
+        produkSelect.value = '';
+
+        jumlahInput.value = '';
+
+        infoStok.textContent =
+            'Pilih produk terlebih dahulu.';
+
+        infoStok.className =
+            'form-text text-muted';
+
+    });
+
+
+    // ==========================================
+    // TAMPILKAN KERANJANG
+    // ==========================================
+
+    function renderKeranjang() {
+
+        keranjang.innerHTML = '';
+
+        inputProduk.innerHTML = '';
+
+        let total = 0;
+
+
+        if (keranjangData.length === 0) {
+
+            keranjang.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="5"
+                        class="text-center text-muted">
+
+                        Belum ada produk
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            totalTransaksi.textContent =
+                'Rp 0';
+
+            return;
+
+        }
+
+
+        keranjangData.forEach(
+            function (item, index) {
+
+                const subtotal =
+                    item.harga *
+                    item.jumlah;
+
+                total += subtotal;
+
+
+                keranjang.innerHTML += `
+
+                    <tr>
+
+                        <td>
+                            ${item.nama}
+                        </td>
+
+                        <td>
+                            Rp ${formatRupiah(item.harga)}
+                        </td>
+
+                        <td>
+                            ${item.jumlah}
+                        </td>
+
+                        <td>
+                            Rp ${formatRupiah(subtotal)}
+                        </td>
+
+                        <td>
+
+                            <button
+                                type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="hapusProduk(${index})">
+
+                                <i class="fas fa-trash"></i>
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+
+                inputProduk.innerHTML += `
+
+                    <input
+                        type="hidden"
+                        name="produk_id[]"
+                        value="${item.id}">
+
+                    <input
+                        type="hidden"
+                        name="satuan[]"
+                        value="${item.jumlah}">
+
+                `;
+
+            }
+        );
+
+
+        totalTransaksi.textContent =
+            'Rp ' + formatRupiah(total);
 
     }
 
 
     // ==========================================
-    // KETIKA PRODUK DIPILIH
+    // HAPUS PRODUK
     // ==========================================
 
-    produkSelect.addEventListener(
-        'change',
-        function () {
+    window.hapusProduk = function (index) {
 
-            const selectedOption =
-                this.options[this.selectedIndex];
+        keranjangData.splice(index, 1);
 
+        renderKeranjang();
 
-            const harga =
-                selectedOption.getAttribute(
-                    'data-harga'
-                ) || 0;
-
-
-            stokTersedia =
-                parseInt(
-                    selectedOption.getAttribute(
-                        'data-stok'
-                    )
-                ) || 0;
-
-
-            hargaInput.value = harga;
-
-
-            satuanInput.value = '';
-
-
-            totalInput.value = '';
-
-
-            satuanInput.max =
-                stokTersedia;
-
-
-            if (stokTersedia > 0) {
-
-                infoStok.textContent =
-                    'Stok tersedia: ' +
-                    stokTersedia;
-
-                infoStok.classList.remove(
-                    'text-danger'
-                );
-
-                infoStok.classList.add(
-                    'text-success'
-                );
-
-            } else {
-
-                infoStok.textContent =
-                    'Stok habis.';
-
-                infoStok.classList.remove(
-                    'text-success'
-                );
-
-                infoStok.classList.add(
-                    'text-danger'
-                );
-
-            }
-
-        }
-    );
+    };
 
 
     // ==========================================
-    // KETIKA JUMLAH DIUBAH
+    // FORMAT RUPIAH
     // ==========================================
 
-    satuanInput.addEventListener(
-        'input',
-        hitungTotal
-    );
+    function formatRupiah(angka) {
+
+        return new Intl.NumberFormat(
+            'id-ID'
+        ).format(angka);
+
+    }
 
 });
 

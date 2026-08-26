@@ -3,18 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Produk;
-use App\Models\Member;
-use App\Models\User;
+
 class Transaksi extends Model
 {
     protected $fillable = [
         'kode_transaksi',
         'tanggal',
-        'produk_id',
         'member_id',
-        'harga',
-        'satuan',
         'total',
         'metode_pembayaran',
         'status',
@@ -23,31 +18,29 @@ class Transaksi extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Relasi ke Produk
+    | RELASI KE DETAIL TRANSAKSI
     |--------------------------------------------------------------------------
     */
 
-    public function produk()
+    public function detailTransaksi()
     {
-        return $this->belongsTo(Produk::class);
+        return $this->hasMany(TransaksiDetail::class, 'transaksi_id');
     }
-
 
     /*
     |--------------------------------------------------------------------------
-    | Relasi ke Member
+    | RELASI KE MEMBER
     |--------------------------------------------------------------------------
     */
 
     public function member()
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(Member::class, 'member_id');
     }
-
 
     /*
     |--------------------------------------------------------------------------
-    | Relasi ke User / Kasir
+    | RELASI KE KASIR / USER
     |--------------------------------------------------------------------------
     */
 

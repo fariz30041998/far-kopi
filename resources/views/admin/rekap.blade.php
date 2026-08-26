@@ -4,23 +4,14 @@
 
 <div class="container-fluid">
 
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-4 text-gray-800">
+        Rekap Transaksi
+    </h1>
 
-        <h1 class="h3 mb-0 text-gray-800">
-            Rekap
-        </h1>
-
-        <button class="btn btn-primary btn-sm">
-            <i class="fas fa-print fa-sm"></i>
-            Cetak Rekap
-        </button>
-
-    </div>
-
-    <!-- Filter -->
+    {{-- FILTER TANGGAL --}}
     <div class="card shadow mb-4">
 
-        <div class="card-header py-3">
+        <div class="card-header">
             <h6 class="m-0 font-weight-bold text-primary">
                 Filter Rekap
             </h6>
@@ -28,97 +19,123 @@
 
         <div class="card-body">
 
-            <div class="row">
+            <form action="{{ route('admin.rekap') }}" method="GET">
 
-                <div class="col-md-4">
-                    <label>Tanggal Mulai</label>
-                    <input type="date" class="form-control">
-                </div>
+    <div class="form-row">
 
-                <div class="col-md-4">
-                    <label>Tanggal Akhir</label>
-                    <input type="date" class="form-control">
-                </div>
+        <div class="col-md-4">
 
-                <div class="col-md-4">
-                    <label>&nbsp;</label>
-                    <button class="btn btn-primary form-control">
-                        <i class="fas fa-search"></i>
-                        Tampilkan
-                    </button>
-                </div>
+            <label>
+                Dari Tanggal
+            </label>
 
-            </div>
+            <input
+                type="date"
+                name="tanggal_mulai"
+                class="form-control"
+                value="{{ request('tanggal_mulai') }}"
+            >
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <label>
+                Sampai Tanggal
+            </label>
+
+            <input
+                type="date"
+                name="tanggal_selesai"
+                class="form-control"
+                value="{{ request('tanggal_selesai') }}"
+            >
+
+        </div>
+
+
+        <div class="col-md-4 d-flex align-items-end">
+
+            <button
+                type="submit"
+                class="btn btn-primary mr-2">
+
+                <i class="fas fa-search"></i>
+                Tampilkan
+
+            </button>
+
+
+            <a
+                href="{{ route('admin.rekap') }}"
+                class="btn btn-secondary">
+
+                Reset
+
+            </a>
 
         </div>
 
     </div>
 
-    <!-- Ringkasan -->
-    <div class="row">
+</form>
 
-        <div class="col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                        Total Transaksi
-                    </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">
-                        0
-                    </div>
-                </div>
-            </div>
         </div>
 
+    </div>
+
+
+    {{-- HASIL REKAP --}}
+    <div class="row">
+
+        {{-- JUMLAH TRANSAKSI --}}
         <div class="col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
+
+            <div class="card shadow border-left-primary">
+
                 <div class="card-body">
+
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        Jumlah Transaksi
+                    </div>
+
+                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+
+                        {{ $jumlahTransaksi }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {{-- TOTAL PENDAPATAN --}}
+        <div class="col-md-6 mb-4">
+
+            <div class="card shadow border-left-success">
+
+                <div class="card-body">
+
                     <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                         Total Pendapatan
                     </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">
-                        Rp 0
+
+                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+
+                        Rp {{ number_format(
+                            $totalPendapatan,
+                            0,
+                            ',',
+                            '.'
+                        ) }}
+
                     </div>
+
                 </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Tabel Rekap -->
-    <div class="card shadow mb-4">
-
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">
-                Rekap Transaksi
-            </h6>
-        </div>
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered">
-
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Tanggal</th>
-                            <th>Jumlah Transaksi</th>
-                            <th>Total Pendapatan</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>-</td>
-                            <td>0</td>
-                            <td>Rp 0</td>
-                        </tr>
-                    </tbody>
-
-                </table>
 
             </div>
 

@@ -12,22 +12,29 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transaksis', function (Blueprint $table) {
-            $table->id();
 
-        $table->date('tanggal');
+    $table->id();
 
-        $table->foreignId('produk_id')
-              ->constrained('produks')
-              ->onDelete('cascade');
+    $table->string('kode_transaksi')->unique();
 
-        $table->decimal('harga', 12, 2);
+    $table->date('tanggal');
 
-        $table->integer('satuan');
+    $table->foreignId('member_id')
+        ->nullable()
+        ->constrained('members');
 
-        $table->decimal('total', 12, 2);
+    $table->decimal('total', 12, 2);
 
-        $table->timestamps();
-        });
+    $table->string('metode_pembayaran');
+
+    $table->string('status');
+
+    $table->foreignId('kasir_id')
+        ->nullable()
+        ->constrained('users');
+
+    $table->timestamps();
+});
     }
 
     /**
